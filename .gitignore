@@ -1,0 +1,45 @@
+# ========================
+# Java Backend (Spring Boot)
+# ========================
+backend/target/
+backend/**/*.class
+backend/*.log
+backend/.idea/
+backend/*.iml
+backend/.mvn/wrapper/dists
+backend/.mvn/wrapper/apache-maven-3.9.12-bin.zip
+backend/mvnw.cmd
+
+# 忽略 Maven 包装器 jar (可选，通常建议保留 wrapper.properties 但忽略 jar)
+backend/.mvn/wrapper/maven-wrapper.jar
+
+frontend/node_modules/
+frontend/dist/
+
+# ========================
+# Python Backend (AI)
+# ========================
+# 虚拟环境
+pythonBackend/.venv/
+# 忽略 Python 虚拟环境
+venv/
+.env/
+# Python 缓存
+**/__pycache__/
+**/*.pyc
+
+# 向量数据库存储
+pythonBackend/data/chromadb/
+pythonBackend/data/pdfs
+pythonBackend/data/markdowns
+pythonBackend/models/local-model
+
+# 敏感配置
+pythonBackend/.env
+
+# IDE 配置
+.idea/
+.vscode/
+*.DS_Store
+fix.md
+logs/

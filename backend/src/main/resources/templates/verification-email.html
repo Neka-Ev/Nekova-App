@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nekova平台-验证码</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .header {
+            background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            color: #ffffff;
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .content {
+            padding: 40px 30px;
+            color: #333333;
+        }
+        .greeting {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #555;
+        }
+        .message {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #666;
+        }
+        .code-container {
+            background-color: #f7f9fc;
+            border: 1px dashed #d9d9d9;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin: 0 auto 30px auto;
+        }
+        .code {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1890ff;
+            letter-spacing: 8px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .expiry-note {
+            font-size: 13px;
+            color: #999;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .footer {
+            background-color: #fcfcfc;
+            border-top: 1px solid #f0f0f0;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #aaaaaa;
+        }
+        .footer p {
+            margin: 5px 0;
+        }
+        .logo-footer {
+            font-weight: bold;
+            color: #1890ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${title}">Nekova 注册验证</h1>
+        </div>
+        <div class="content">
+            <p class="greeting">您好，</p>
+            <p class="message">
+                <span th:text="${message}">感谢您注册 Nekova 平台。我们需要验证您的邮箱地址以完成注册流程。请在注册页面输入下方的 6 位数字验证码。</span>
+            </p>
+
+            <div class="code-container">
+                <span class="code" th:text="${code}">114514</span>
+            </div>
+
+            <p class="expiry-note">
+                该验证码将在 <strong>10 分钟</strong> 后过期。<br>
+                如果您并未请求此验证码，请忽略这封邮件，您的账户安全不会受到影响。
+            </p>
+        </div>
+        <div class="footer">
+            <p>此邮件由系统自动发出，请勿回复。</p>
+            <p>&copy; <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> <span class="logo-footer">Nekova</span> Inc. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
+

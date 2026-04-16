@@ -1,0 +1,53 @@
+services:
+  backend:
+    image: maven:3.9.9-eclipse-temurin-17
+    container_name: itweb-backend
+    restart: unless-stopped
+    working_dir: /workspace/backend
+    command: >
+      sh -c "mvn -DskipTests package &&
+      java -jar target/backend-0.0.1-SNAPSHOT.jar"
+    environment:
+      TZ: Asia/Shanghai
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Shanghai
+      SPRING_DATASOURCE_URL: jdbc:mysql://${MYSQL_URL}:13306/it_web_db?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ChangeMe_123!}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      APP_MEDIA_UPLOAD_ROOT: /workspace/uploads
+      AI_PYTHON_SERVICE_URL: ${AI_PYTHON_SERVICE_URL:-http://host.docker.internal:8000}
+      DEVELOPER_PYTHON_SERVICE_ENABLED: ${DEVELOPER_PYTHON_SERVICE_ENABLED:-false}
+      DEVELOPER_PYTHON_SERVICE_URL: ${DEVELOPER_PYTHON_SERVICE_URL:-http://host.docker.internal:8001}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${BACKEND_HOST_PORT:-18080}:8080"
+    volumes:
+      - ..:/workspace
+      - maven_cache:/root/.m2
+
+  frontend:
+    image: node:20-alpine
+    container_name: itweb-frontend
+    restart: unless-stopped
+    working_dir: /workspace/frontend
+    command: >
+      sh -c "npm install &&
+      sed -i 's#127.0.0.1:8080#backend:8080#g' vite.config.js &&
+      npm run dev -- --host 0.0.0.0 --port 3000"
+    environment:
+      VITE_GITHUB_CLIENT_ID: ${VITE_GITHUB_CLIENT_ID:-}
+      VITE_GITHUB_REDIRECT_URI: ${VITE_GITHUB_REDIRECT_URI:-http://114.116.255.70/login}
+      VITE_RESEARCHER_API_ORIGIN: ${VITE_RESEARCHER_API_ORIGIN:-}
+      VITE_MEDIA_ORIGIN: ${VITE_MEDIA_ORIGIN:-}
+      VITE_WS_ORIGIN: ${VITE_WS_ORIGIN:-}
+    ports:
+      - "127.0.0.1:${FRONTEND_HOST_PORT:-13000}:3000"
+    volumes:
+      - ..:/workspace
+    depends_on:
+      - backend
+
+volumes:
+  maven_cache:

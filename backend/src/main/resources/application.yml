@@ -1,0 +1,110 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/it_web_db?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=true&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useServerPrepStmt=true&cachePrepStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 添加 HikariCP 连接池配置
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 10
+      minimum-idle: 5
+      max-lifetime: 1800000
+      idle-timeout: 600000
+      connection-test-query: SELECT 1
+      pool-name: itweb-pool
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useServerPrepStmts: true
+        useLocalSessionState: true
+        useLocalTransactionState: true
+        rewriteBatchedStatements: true
+        cacheResultSetMetadata: true
+        cacheServerConfiguration: true
+        elideSetAutoCommits: true
+        maintainTimeStats: false
+
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        cache:
+          use_second_level_cache: true
+          use_query_cache: true
+          region:
+            factory_class: org.hibernate.cache.jcache.internal.JCacheRegionFactory
+        # JDBC 批处理优化
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+        # 查询优化
+        query:
+          fail_on_pagination_over_collection_fetch: true
+          in_clause_parameter_padding: true
+      javax:
+        cache:
+          provider: org.ehcache.jsr107.EhcacheCachingProvider
+          uri: classpath:./ehcache.xml
+  mail:
+    host: smtp.qq.com
+    port: 587
+    username: nekova@qq.com
+    password: odpjaddhtnkcdged
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
+
+# 添加日志配置，减少磁盘 I/O
+logging:
+  level:
+    root: WARN
+    org.springframework: WARN
+    org.hibernate: WARN
+    com.zaxxer.hikari: INFO
+    com.nekova: INFO
+  file:
+    name: ./logs/app.log
+    max-size: 10MB
+    max-history: 5
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 5
+
+github:
+  client-id: ${GITHUB_CLIENT_ID:Ov23li29EOUP2s54GswU}
+  client-secret: ${GITHUB_CLIENT_SECRET:2ed40bbc12782ddbd45a2b2a1b295a2e6b4a6077}
+
+ai:
+  python-service:
+    url: http://localhost:8000
+
+developer:
+  python-service:
+    enabled: true
+    url: http://localhost:8001
+
+study-center:
+  aggregation:
+    fixed-delay-ms: 300000
+    batch-size: 5000
+
+app:
+  media:
+    upload-root: ./uploads
+    public-base-url: /uploads/user-media
+    max-image-size-mb: 8
+  ip2region:
+    db-path: ./backend/src/main/resources/ip2region/ip2region.xdb

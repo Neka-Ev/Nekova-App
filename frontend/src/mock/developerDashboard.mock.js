@@ -1,0 +1,137 @@
+export const developerDashboardMock = {
+  user: {
+    level: 1,
+    title: 'AI Developer',
+    xp: 0,
+    nextLevelXp: 100,
+    skills: {
+      coding: 0,
+      ai: 0,
+      system: 0,
+      theory: 0,
+    },
+  },
+  selectedSkillId: '',
+  skillNodes: [
+    {
+      id: 'python',
+      name: 'Python',
+      level: 1,
+      status: 'completed',
+      ability_weight: {
+        coding: 0.6,
+        theory: 0.4,
+      },
+      unlock_condition: {},
+      children: ['fastapi'],
+      position: { x: 12, y: 18 },
+      description: '基础语法、数据结构与工程化实践。',
+      resources: [
+        { label: 'Python Official Docs', url: 'https://docs.python.org/3/' },
+        { label: 'Real Python', url: 'https://realpython.com/' },
+      ],
+    },
+    {
+      id: 'fastapi',
+      name: 'FastAPI',
+      level: 2,
+      status: 'learning',
+      dependsOn: ['python'],
+      ability_weight: {
+        coding: 0.5,
+        system: 0.35,
+        theory: 0.15,
+      },
+      unlock_condition: {
+        coding: 20,
+      },
+      children: ['rag'],
+      position: { x: 38, y: 36 },
+      description: '高性能 API 设计、依赖注入、异步请求处理。',
+      resources: [
+        { label: 'FastAPI Tutorial', url: 'https://fastapi.tiangolo.com/tutorial/' },
+        { label: 'Pydantic Guide', url: 'https://docs.pydantic.dev/latest/' },
+      ],
+    },
+    {
+      id: 'rag',
+      name: 'RAG',
+      level: 3,
+      status: 'unlocked',
+      dependsOn: ['fastapi'],
+      ability_weight: {
+        ai: 0.55,
+        system: 0.3,
+        coding: 0.15,
+      },
+      unlock_condition: {
+        system: 40,
+      },
+      children: ['agent'],
+      position: { x: 64, y: 54 },
+      description: '检索增强生成、向量数据库、上下文编排。',
+      resources: [
+        { label: 'LangChain Docs', url: 'https://python.langchain.com/' },
+        { label: 'ChromaDB Docs', url: 'https://docs.trychroma.com/' },
+      ],
+    },
+    {
+      id: 'agent',
+      name: 'Agent',
+      level: 4,
+      status: 'locked',
+      dependsOn: ['rag'],
+      ability_weight: {
+        ai: 0.45,
+        system: 0.4,
+        coding: 0.15,
+      },
+      unlock_condition: {
+        ai: 50,
+        system: 50,
+      },
+      children: [],
+      position: { x: 84, y: 72 },
+      description: '多工具调度、任务拆解、智能工作流自动化。',
+      resources: [
+        { label: 'OpenAI Tool Calling Guide', url: 'https://platform.openai.com/docs/guides/function-calling' },
+        { label: 'AgentOps Handbook', url: 'https://docs.agentops.ai/' },
+      ],
+    },
+  ],
+  skillEdges: [
+    { from: 'python', to: 'fastapi' },
+    { from: 'fastapi', to: 'rag' },
+    { from: 'rag', to: 'agent' },
+  ],
+  projects: [
+    {
+      id: 'python',
+      name: 'Python 基础副本',
+      difficulty: 1,
+      tags: ['Python', 'Flow'],
+      status: 'completed',
+    },
+    {
+      id: 'fastapi',
+      name: 'FastAPI 流程副本',
+      difficulty: 2,
+      tags: ['FastAPI', 'Vue3', 'JWT'],
+      status: 'in_progress',
+    },
+    {
+      id: 'rag',
+      name: 'RAG 检索副本',
+      difficulty: 3,
+      tags: ['RAG', 'Vector', 'Retrieval'],
+      status: 'not_started',
+    },
+    {
+      id: 'agent',
+      name: 'Agent 决策副本',
+      difficulty: 4,
+      tags: ['Agent', 'Orchestration'],
+      status: 'not_started',
+    },
+  ],
+}

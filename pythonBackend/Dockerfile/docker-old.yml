@@ -1,0 +1,135 @@
+services:
+  researcher-mysql:
+    image: mysql:8.0
+    container_name: itweb-researcher-mysql
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      MYSQL_ROOT_PASSWORD: ${RESEARCHER_MYSQL_ROOT_PASSWORD:-123456}
+      MYSQL_DATABASE: ${RESEARCHER_MYSQL_DATABASE:-it_web_researcher}
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:${RESEARCHER_MYSQL_HOST_PORT:-13306}:3306"
+    volumes:
+      - researcher_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${RESEARCHER_MYSQL_ROOT_PASSWORD:-123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  python-main:
+    build:
+      context: ..
+      dockerfile: Dockerfile/Dockerfile
+      args:
+        APT_MIRROR: ${APT_MIRROR:-mirrors.aliyun.com}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.tuna.tsinghua.edu.cn}
+    image: it-web-python:3.11
+    container_name: itweb-python-main
+    restart: unless-stopped
+    working_dir: /app/pythonBackend
+    command: ["python", "main.py"]
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      PYTHONUNBUFFERED: "1"
+      PYTHONIOENCODING: utf-8
+      ZHIPU_API_KEY: ${ZHIPU_API_KEY:-}
+      ZHIPU_BASE_URL: ${ZHIPU_BASE_URL:-https://api.deepseek.com/v1}
+      ZHIPU_MODEL: ${ZHIPU_MODEL:-deepseek-chat}
+      CHROMA_DB_DIR: ${CHROMA_DB_DIR:-/app/pythonBackend/data/chromadb}
+      RESEARCHER_MYSQL_URL: ${RESEARCHER_MYSQL_URL:-mysql+pymysql://root:${RESEARCHER_MYSQL_ROOT_PASSWORD:-123456}@researcher-mysql:3306/${RESEARCHER_MYSQL_DATABASE:-it_web_researcher}?charset=utf8mb4}
+    depends_on:
+      researcher-mysql:
+        condition: service_healthy
+    ports:
+      - "${PYTHON_MAIN_HOST_PORT:-18080}:8000"
+    volumes:
+      - ../data/chromadb:/app/pythonBackend/data/chromadb
+      - ../data/pdfs:/app/pythonBackend/data/pdfs
+      - ../data/markdowns:/app/pythonBackend/data/markdowns
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  python-developer:
+    build:
+      context: ..
+      dockerfile: Dockerfile/Dockerfile
+      args:
+        APT_MIRROR: ${APT_MIRROR:-mirrors.aliyun.com}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.tuna.tsinghua.edu.cn}
+    image: it-web-python:3.11
+    container_name: itweb-python-developer
+    restart: unless-stopped
+    working_dir: /app/pythonBackend
+    command: ["python", "-m", "uvicorn", "developer.app:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      PYTHONUNBUFFERED: "1"
+      PYTHONIOENCODING: utf-8
+      ZHIPU_API_KEY: ${ZHIPU_API_KEY:-}
+      ZHIPU_BASE_URL: ${ZHIPU_BASE_URL:-https://api.deepseek.com/v1}
+      ZHIPU_MODEL: ${ZHIPU_MODEL:-deepseek-chat}
+      DEVELOPER_AGENT_ENABLE_LLM: ${DEVELOPER_AGENT_ENABLE_LLM:-1}
+      CHROMA_DB_DIR: ${CHROMA_DB_DIR:-/app/pythonBackend/data/chromadb}
+      RESEARCHER_MYSQL_URL: ${RESEARCHER_MYSQL_URL:-mysql+pymysql://root:${RESEARCHER_MYSQL_ROOT_PASSWORD:-123456}@researcher-mysql:3306/${RESEARCHER_MYSQL_DATABASE:-it_web_researcher}?charset=utf8mb4}
+    depends_on:
+      researcher-mysql:
+        condition: service_healthy
+    ports:
+      - "${PYTHON_DEVELOPER_HOST_PORT:-18081}:8001"
+    volumes:
+      - ../data/chromadb:/app/pythonBackend/data/chromadb
+      - ../data/pdfs:/app/pythonBackend/data/pdfs
+      - ../data/markdowns:/app/pythonBackend/data/markdowns
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  python-researcher-sync:
+    build:
+      context: ..
+      dockerfile: Dockerfile/Dockerfile
+      args:
+        APT_MIRROR: ${APT_MIRROR:-mirrors.aliyun.com}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.tuna.tsinghua.edu.cn}
+    image: it-web-python:3.11
+    container_name: itweb-python-researcher-sync
+    restart: unless-stopped
+    working_dir: /app/pythonBackend
+    command: ["sh", "-lc", "python researcher_workspace/database.py && python researcher_workspace/refresh_tasks.py --run-on-start --daily-at ${RESEARCHER_DAILY_RUN_AT:-04:00}"]
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      PYTHONUNBUFFERED: "1"
+      ZHIPU_API_KEY: ${ZHIPU_API_KEY:-}
+      RESEARCHER_MYSQL_URL: ${RESEARCHER_MYSQL_URL:-mysql+pymysql://root:${RESEARCHER_MYSQL_ROOT_PASSWORD:-123456}@researcher-mysql:3306/${RESEARCHER_MYSQL_DATABASE:-it_web_researcher}?charset=utf8mb4}
+      RESEARCHER_DAILY_RUN_AT: ${RESEARCHER_DAILY_RUN_AT:-04:00}
+    depends_on:
+      researcher-mysql:
+        condition: service_healthy
+    volumes:
+      - ../data/chromadb:/app/pythonBackend/data/chromadb
+      - ../data/pdfs:/app/pythonBackend/data/pdfs
+      - ../data/markdowns:/app/pythonBackend/data/markdowns
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  researcher_mysql_data:
+
+
